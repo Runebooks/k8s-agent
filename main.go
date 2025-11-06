@@ -133,10 +133,14 @@ func (k *K8sClient) getDeployments(ctx context.Context, namespace string) ([]Dep
 
 	var deploymentInfos []DeploymentInfo
 	for _, deploy := range deployments.Items {
+		replicas := int32(0)
+		if deploy.Spec.Replicas != nil {
+			replicas = *deploy.Spec.Replicas
+		}
 		deploymentInfos = append(deploymentInfos, DeploymentInfo{
 			Name:              deploy.Name,
 			Namespace:         deploy.Namespace,
-			Replicas:          *deploy.Spec.Replicas,
+			Replicas:          replicas,
 			AvailableReplicas: deploy.Status.AvailableReplicas,
 			Labels:            deploy.Labels,
 		})
